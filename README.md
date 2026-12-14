@@ -228,9 +228,9 @@ apt update && apt install -y dnsmasq openssh-server
 **BR-SRV**
 ```bash
 apt update && apt install -y openssh-server samba samba-ad-dc samba-ad-provision smbclient winbind libnss-winbind krb5-user net-tools
+```
 
 В синих окнах: `AU-TEAM.IRPO`, `br-srv.au-team.irpo`, `br-srv.au-team.irpo`
-```
 
 ## Задание 2. Пользователи
 
