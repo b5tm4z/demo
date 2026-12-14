@@ -1218,12 +1218,10 @@ fail2ban-client status sshd
 ```bash
 mkdir -p /backup
 chmod 777 /backup
-sed -i 's/^#PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
-systemctl restart ssh
 ```
 **HQ-SRV** (первый вход: принять ключ и выйти)
 ```bash
-ssh root@192.168.200.5
+ssh sshuser@192.168.200.5
 ```
 ```bash
 exit
@@ -1233,7 +1231,7 @@ systemctl stop urbackupsrv
 mkdir -p /backup
 ```
 ```bash
-sshfs root@192.168.200.5:/backup /backup -o allow_other -o default_permissions -o uid=$(id -u urbackup) -o gid=$(id -g urbackup)
+sshfs sshuser@192.168.200.5:/backup /backup -o allow_other -o default_permissions -o uid=$(id -u urbackup) -o gid=$(id -g urbackup)
 ```
 ```bash
 systemctl start urbackupsrv
