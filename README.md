@@ -2,7 +2,6 @@
 
 **Как пользоваться**
 
-- Всё под root. Вставка в терминал: `Ctrl+Shift+V`.
 - Один блок = одна вставка. После интерактивных команд (`adduser`, `vtysh`, `mysql`, `ssh`, `su`, `visudo`) сначала дождаться приглашения, потом вставлять следующий блок.
 - ✍️ = правится руками.
 
@@ -86,9 +85,6 @@ EOF
 cat > /etc/network/interfaces <<'EOF'
 source /etc/network/interfaces.d/*
 
-auto lo
-iface lo inet loopback
-
 auto ens3
 iface ens3 inet static
   address 172.16.1.2/28
@@ -116,9 +112,6 @@ EOF
 cat > /etc/network/interfaces <<'EOF'
 source /etc/network/interfaces.d/*
 
-auto lo
-iface lo inet loopback
-
 auto ens3
 iface ens3 inet static
   address 172.16.2.2/28
@@ -137,9 +130,6 @@ EOF
 cat > /etc/network/interfaces <<'EOF'
 source /etc/network/interfaces.d/*
 
-auto lo
-iface lo inet loopback
-
 auto ens3
 iface ens3 inet static
   address 172.16.10.2/30
@@ -157,9 +147,6 @@ EOF
 cat > /etc/network/interfaces <<'EOF'
 source /etc/network/interfaces.d/*
 
-auto lo
-iface lo inet loopback
-
 auto ens3
 iface ens3 inet static
   address 192.168.100.2/27
@@ -172,9 +159,6 @@ EOF
 cat > /etc/network/interfaces <<'EOF'
 source /etc/network/interfaces.d/*
 
-auto lo
-iface lo inet loopback
-
 auto ens3
 iface ens3 inet static
   address 172.16.20.2/28
@@ -186,9 +170,6 @@ EOF
 ```bash
 cat > /etc/network/interfaces <<'EOF'
 source /etc/network/interfaces.d/*
-
-auto lo
-iface lo inet loopback
 
 auto ens3
 iface ens3 inet dhcp
@@ -209,7 +190,7 @@ table ip nat {
   chain postrouting {
     type nat hook postrouting priority 100; policy accept;
     meta l4proto { gre, ipip, ospf } counter return
-    masquerade
+    oifname "ens3" masquerade
   }
 }
 EOF
@@ -329,12 +310,7 @@ samba-tool domain passwordsettings set --min-pwd-length=8 --account-lockout-thre
 ```
 ```bash
 samba-tool group add hq
-samba-tool user create hquser1 P@ssw0rd
-samba-tool user create hquser2 P@ssw0rd
-samba-tool user create hquser3 P@ssw0rd
-samba-tool user create hquser4 P@ssw0rd
-samba-tool user create hquser5 P@ssw0rd
-samba-tool group addmembers hq hquser1,hquser2,hquser3,hquser4,hquser5
+for i in 1 2 3 4 5; do samba-tool user create hquser$i P@ssw0rd; samba-tool group addmembers hq hquser$i; done
 ```
 ```bash
 cd /mnt/add
@@ -360,22 +336,10 @@ ovs-vsctl add-port hq-sw vlan999 tag=999 -- set interface vlan999 type=internal
 cat > /etc/network/interfaces <<'EOF'
 source /etc/network/interfaces.d/*
 
-auto lo
-iface lo inet loopback
-
 auto ens3
 iface ens3 inet static
   address 172.16.1.2/28
   gateway 172.16.1.1
-
-auto ens4
-iface ens4 inet manual
-
-auto ens5
-iface ens5 inet manual
-
-auto ens6
-iface ens6 inet manual
 
 auto vlan100
 iface vlan100 inet static
@@ -448,8 +412,7 @@ ovs-vsctl del-br hq-sw
 ```bash
 systemctl restart networking
 nmcli connection modify gre ip-tunnel.ttl 64
-nmcli connection down gre
-nmcli connection up gre
+nmcli connection down gre && nmcli connection up gre
 ip link set tun1 up
 ```
 Проверка: с HQ-RTR
@@ -640,6 +603,7 @@ domain=au-team.irpo
 listen-address=192.168.100.2
 no-resolv
 no-hosts
+
 server=/au-team.irpo/172.16.20.2
 
 address=/hq-rtr.au-team.irpo/192.168.100.1
