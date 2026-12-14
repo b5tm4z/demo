@@ -727,7 +727,7 @@ allow 0.0.0.0/0
 EOF
 systemctl restart chronyd
 ```
-**HQ-RTR, HQ-SRV, HQ-CLI**
+**HQ-SRV, HQ-CLI**
 ```bash
 sed -i 's/^pool/#pool/' /etc/chrony/chrony.conf
 echo "server 172.16.1.1 iburst" >> /etc/chrony/chrony.conf
